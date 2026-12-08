@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sebuah Surat Kecil untuk Rin ♡</title>
+    <!-- Mengimpor Google Fonts: Dancing Script untuk tulisan tangan romantis & Quicksand untuk teks yang lembut -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. VARIABEL TEMA & RESET DASAR
+           ========================================= */
+        :root {
+            --pink-light: #fff0f6;
+            --pink-pastel: #ffccd5;
+            --pink-medium: #ff8fa3;
+            --pink-dark: #c9184a;
+            --purple-soft: #9d4edd;
+            --text-plum: #592e4a;
+            --text-soft: #7a4968;
+            --glass-bg: rgba(255, 245, 250, 0.72);
+            --glass-border: rgba(255, 182, 203, 0.75);
+            /* Kurva animasi lembut & membal halus (smooth spring ease-out) */
+            --smooth-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+            --smooth-ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            color: var(--text-plum);
+            background: linear-gradient(180deg, #fbc2eb 0%, #a6c1ee 48%, #a1c4fd 75%, #ffe5ec 100%);
+            user-select: none;
+        }
+
+        /* =========================================
+           2. LATAR BELAKANG PANTAI ANIME/MANGA
+           ========================================= */
+        .anime-beach-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .anime-beach-svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Animasi Awan & Cahaya Berjalan Lembut */
+        @keyframes driftCloud {
+            0% { transform: translateX(-25px); }
+            50% { transform: translateX(25px); }
+            100% { transform: translateX(-25px); }
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0) scaleY(1); }
+            50% { transform: translateX(-18px) scaleY(1.03); }
+            100% { transform: translateX(0) scaleY(1); }
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { opacity: 0.65; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.06); }
+        }
+
+        .cloud-float { animation: driftCloud 14s ease-in-out infinite; }
+        .cloud-float-slow { animation: driftCloud 20s ease-in-out infinite reverse; }
+        .ocean-wave { animation: waveMove 6s ease-in-out infinite; }
+        .sun-glow { transform-origin: 78% 24%; animation: sunPulse 5s ease-in-out infinite; }
+
+        /* Canvas untuk kelopak bunga sakura & hati yang melayang */
+        #petalCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* =========================================
+           3. SISTEM TRANSISI HALAMAN (VIEWS)
+           ========================================= */
+        .app-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
+
+        .page-view {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(28px) scale(0.96);
+            transition: opacity 0.85s var(--smooth-ease), 
+                        transform 0.95s var(--smooth-spring),
+                        visibility 0.85s;
+        }
+
+        .page-view.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        /* =========================================
+           4. KOMPONEN GLASSMORPHISM & TYPOGRAPHY
+           ========================================= */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2.5px solid var(--glass-border);
+            border-radius: 28px;
+            box-shadow: 0 18px 45px rgba(157, 78, 221, 0.16),
+                        0 6px 18px rgba(255, 143, 163, 0.22),
+                        inset 0 0 24px rgba(255, 255, 255, 0.75);
+            padding: 2.4rem 2rem;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .title-script {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.1rem, 5vw, 3.1rem);
+            color: #802b58;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.9);
+            line-height: 1.2;
+        }
+
+        .subtitle-text {
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            color: var(--text-soft);
+            font-weight: 600;
+            margin-top: 0.4rem;
+        }
+
+        .title-underline {
+            width: 180px;
+            height: 14px;
+            margin: 0.35rem auto 0.5rem;
+            display: block;
+        }
+
+        /* Tombol Romantis Pastel */
+        .btn-pastel {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 0.85rem 2.2rem;
+            border-radius: 999px;
+            border: 2px solid #ffb3c6;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffd6e0 100%);
+            color: #7a2852;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(255, 117, 143, 0.25),
+                        inset 0 2px 4px rgba(255, 255, 255, 0.9);
+            transition: transform 0.45s var(--smooth-spring),
+                        box-shadow 0.45s var(--smooth-ease),
+                        background 0.3s ease;
+        }
+
+        .btn-pastel:hover {
+            transform: translateY(-4px) scale(1.04);
+            background: linear-gradient(135deg, #ffccd5 0%, #ff8fa3 100%);
+            color: #ffffff;
+            border-color: #ff758f;
+            box-shadow: 0 10px 24px rgba(255, 117, 143, 0.4);
+        }
+
+        .btn-pastel:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        .btn-primary-pink {
+            background: linear-gradient(135deg, #ff8fa3 0%, #ff5c8a 100%);
+            color: #ffffff;
+            border-color: #ffccd5;
+        }
+
+        .btn-primary-pink:hover {
+            background: linear-gradient(135deg, #ff758f 0%, #e04875 100%);
+        }
+
+        /* =========================================
+           5. HALAMAN 1: PERTANYAAN AWAL
+           ========================================= */
+        .question-text {
+            font-size: clamp(1.3rem, 3.5vw, 1.65rem);
+            font-weight: 700;
+            color: #6d244b;
+            margin-bottom: 1.8rem;
+            line-height: 1.45;
+        }
+
+        .choice-row {
+            display: flex;
+            gap: 1.1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .choice-row .btn-pastel {
+            min-width: 130px;
+        }
+
+        /* =========================================
+           6. HALAMAN JIKA MEMILIH "SUDAH"
+           ========================================= */
+        .salam-card {
+            max-width: 540px;
+            padding: 2.8rem 2.2rem;
+        }
+
+        .salam-quote {
+            font-size: clamp(1.15rem, 3vw, 1.4rem);
+            font-weight: 700;
+            line-height: 1.75;
+            color: #632245;
+            margin: 1rem 0 1.8rem;
+        }
+
+        .btn-back-small {
+            font-size: 0.88rem;
+            padding: 0.55rem 1.3rem;
+            opacity: 0.85;
+        }
+
+        /* =========================================
+           7. HALAMAN 3 KOTAK SURAT & TOMBOL KUNCI
+           ========================================= */
+        .key-corner-btn {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 30;
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            border: 2.5px solid #ffb3c6;
+            background: rgba(255, 240, 246, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(157, 78, 221, 0.2);
+            transition: transform 0.5s var(--smooth-spring),
+                        background 0.4s ease,
+                        box-shadow 0.4s ease;
+        }
+
+        .key-corner-btn.locked {
+            opacity: 0.65;
+            filter: grayscale(0.35);
+            cursor: not-allowed;
+        }
+
+        .key-corner-btn.unlocked {
+            opacity: 1;
+            filter: none;
+            background: linear-gradient(135deg, #ffe5ec 0%, #ffb3c6 100%);
+            border-color: #ff4d6d;
+            animation: gentleGlowPulse 2.2s infinite ease-in-out;
+        }
+
+        .key-corner-btn.unlocked:hover {
+            transform: scale(1.1) rotate(6deg);
+        }
+
+        @keyframes gentleGlowPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.45), 0 8px 20px rgba(255, 77, 109, 0.25); }
+            50% { box-shadow: 0 0 0 12px rgba(255, 77, 109, 0), 0 8px 25px rgba(255, 77, 109, 0.4); }
+        }
+
+        @keyframes softShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px) rotate(-4deg); }
+            40% { transform: translateX(6px) rotate(4deg); }
+            60% { transform: translateX(-4px) rotate(-2deg); }
+            80% { transform: translateX(4px) rotate(2deg); }
+        }
+
+        .shake-anim {
+            animation: softShake 0.5s ease-in-out;
+        }
+
+        .envelopes-grid {
+            display: flex;
+            gap: clamp(1rem, 3vw, 2.2rem);
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 2.2rem 0 1.4rem;
+            min-height: 165px;
+        }
+
+        .envelope-item {
+            width: clamp(135px, 26vw, 175px);
+            height: clamp(95px, 18vw, 122px);
+            cursor: pointer;
+            transition: transform 0.55s var(--smooth-spring),
+                        opacity 0.65s var(--smooth-ease),
+                        filter 0.4s ease;
+            filter: drop-shadow(0 10px 18px rgba(130, 43, 88, 0.18));
+        }
+
+        .envelope-item:hover {
+            transform: translateY(-10px) scale(1.06);
+            filter: drop-shadow(0 16px 24px rgba(255, 92, 138, 0.32));
+        }
+
+        .envelope-item.vanish {
+            opacity: 0;
+            transform: scale(0.4) translateY(-25px) rotate(8deg);
+            pointer-events: none;
+        }
+
+        .envelope-item.final-ready {
+            animation: floatEnvelope 2.8s ease-in-out infinite;
+        }
+
+        @keyframes floatEnvelope {
+            0%, 100% { transform: translateY(0) scale(1.03); }
+            50% { transform: translateY(-8px) scale(1.06); }
+        }
+
+        .helper-hint {
+            font-size: 0.98rem;
+            font-style: italic;
+            color: #7a2852;
+            min-height: 1.5rem;
+            transition: opacity 0.4s ease;
+            background: rgba(255, 255, 255, 0.55);
+            padding: 0.4rem 1.2rem;
+            border-radius: 999px;
+        }
+
+        /* Surat Terbuka dengan Kolom Password */
+        .opened-letter-box {
+            display: none;
+            width: 100%;
+            max-width: 440px;
+            background: linear-gradient(180deg, #fff9fb 0%, #ffeef4 100%);
+            border: 3px solid #ffb3c6;
+            border-radius: 26px;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 22px 50px rgba(128, 43, 88, 0.25),
+                        inset 0 0 20px rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .opened-letter-box.show {
+            display: block;
+            animation: popSlideIn 0.85s var(--smooth-spring) forwards;
+        }
+
+        .letter-lock-title {
+            font-size: 1.22rem;
+            font-weight: 700;
+            color: #7a2852;
+            margin: 0.8rem 0 1.2rem;
+            line-height: 1.45;
+        }
+
+        .password-input-wrap {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 0.85rem 1.2rem;
+            border-radius: 999px;
+            border: 2px solid #ffb3c6;
+            background: #ffffff;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #592e4a;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .password-input:focus {
+            border-color: #ff5c8a;
+            box-shadow: 0 0 0 4px rgba(255, 143, 163, 0.25);
+        }
+
+        .error-feedback {
+            color: #d90429;
+            font-size: 0.88rem;
+            font-weight: 700;
+            min-height: 1.3rem;
+            margin-bottom: 0.6rem;
+        }
+
+        /* =========================================
+           8. HALAMAN PANTAI UTAMA (4 IKON + 1 MATAHARI SPESIAL)
+           ========================================= */
+        .beach-header {
+            background: rgba(255, 245, 250, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            border-radius: 26px;
+            border: 2px solid rgba(255, 182, 203, 0.75);
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(157, 78, 221, 0.14);
+        }
+
+        .icons-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(115px, 155px));
+            gap: 1.2rem;
+            justify-content: center;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        @media (max-width: 640px) {
+            .icons-row {
+                grid-template-columns: repeat(2, minmax(125px, 165px));
+                gap: 1rem;
+            }
+        }
+
+        .beach-icon-card {
+            background: rgba(255, 248, 252, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2.5px solid #ffb3c6;
+            border-radius: 26px;
+            padding: 1.2rem 0.8rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 12px 26px rgba(130, 43, 88, 0.15),
+                        inset 0 2px 10px rgba(255, 255, 255, 0.9);
+            transition: transform 0.55s var(--smooth-spring),
+                        box-shadow 0.45s var(--smooth-ease),
+                        border-color 0.35s ease;
+        }
+
+        .beach-icon-card:hover {
+            transform: translateY(-9px) scale(1.05);
+            border-color: #ff5c8a;
+            box-shadow: 0 18px 34px rgba(255, 92, 138, 0.3);
+        }
+
+        .beach-icon-card.opened-done {
+            border-color: #ff758f;
+            background: rgba(255, 235, 243, 0.92);
+        }
+
+        .icon-graphic {
+            width: 74px;
+            height: 74px;
+            margin-bottom: 0.65rem;
+            transition: transform 0.5s var(--smooth-spring);
+        }
+
+        .beach-icon-card:hover .icon-graphic {
+            transform: scale(1.1) rotate(-4deg);
+        }
+
+        .icon-label-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #ffffff;
+            border: 1.5px solid #ffb3c6;
+            padding: 0.32rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #7a2852;
+            box-shadow: 0 3px 8px rgba(255, 143, 163, 0.2);
+        }
+
+        .num-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff8fa3, #ff4d6d);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* Tombol Matahari Spesial Setelah Tombol Hati Dibuka */
+        .special-sun-container {
+            margin-top: 1.8rem;
+            display: none;
+            justify-content: center;
+        }
+
+        .special-sun-container.revealed {
+            display: flex;
+            animation: popSlideIn 0.95s var(--smooth-spring) forwards;
+        }
+
+        .special-sun-btn {
+            background: linear-gradient(135deg, #fff3b0 0%, #ffd6e0 55%, #ffb3c6 100%);
+            border: 3px solid #ff8fa3;
+            border-radius: 999px;
+            padding: 0.85rem 1.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(255, 143, 163, 0.45),
+                        0 0 22px rgba(255, 223, 107, 0.75);
+            transition: transform 0.5s var(--smooth-spring), box-shadow 0.4s ease;
+            animation: sunFloatGlow 3s ease-in-out infinite;
+        }
+
+        .special-sun-btn:hover {
+            transform: translateY(-6px) scale(1.07);
+            box-shadow: 0 18px 38px rgba(255, 92, 138, 0.55),
+                        0 0 30px rgba(255, 223, 107, 0.95);
+        }
+
+        @keyframes sunFloatGlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .special-sun-text {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #7a2852;
+        }
+
+        /* =========================================
+           9. POP-UP MODAL DENGAN ANIMASI BERGERAK LEMBUT
+           ========================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(89, 46, 74, 0.32);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s var(--smooth-ease), visibility 0.5s;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Animasi Pop-Up Meluncur Lembut & Berhenti Halus */
+        @keyframes popSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(48px) scale(0.84);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-6px) scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-card {
+            background: linear-gradient(180deg, #fff8fb 0%, #ffeef5 100%);
+            border: 3px solid #ffb3c6;
+            border-radius: 30px;
+                      max-width: 460px;
+            width: 100%;
+            padding: 2.3rem 2rem 2.1rem;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(128, 43, 88, 0.28),
+                        0 0 0 6px rgba(255, 255, 255, 0.45);
+            transform: translateY(45px) scale(0.85);
+            opacity: 0;
+        }
+
+        .modal-backdrop.open .modal-card {
+            animation: popSlideIn 0.8s var(--smooth-spring) forwards;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid #ffb3c6;
+            background: #ffffff;
+            color: #c9184a;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.35s var(--smooth-spring), background 0.3s ease;
+        }
+
+        .modal-close-btn:hover {
+            transform: scale(1.12) rotate(90deg);
+            background: #ffccd5;
+        }
+
+        .modal-top-icon {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 0.6rem;
+        }
+
+        .modal-badge-title {
+            display: inline-block;
+            background: #ffe0ea;
+            border: 1.5px solid #ffb3c6;
+            color: #802b58;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 0.3rem 1.1rem;
+            border-radius: 999px;
+            margin-bottom: 1.1rem;
+        }
+
+        .modal-message-body {
+            font-size: clamp(1.05rem, 2.8vw, 1.2rem);
+            font-weight: 600;
+            line-height: 1.75;
+            color: #592e4a;
+            padding: 0 0.3rem;
+        }
+
+        .modal-footer-heart {
+            margin-top: 1.2rem;
+            color: #ff758f;
+            font-size: 1.1rem;
+            letter-spacing: 6px;
+        }
+
+        /* Toast Notifikasi Kecil untuk Copy Password / Info Kunci */
+        .soft-toast {
+            position: fixed;
+            bottom: 26px;
+            left: 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: rgba(122, 40, 82, 0.92);
+            color: #ffffff;
+            padding: 0.7rem 1.5rem;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 10px 25px rgba(89, 46, 74, 0.3);
+            transition: opacity 0.45s ease, transform 0.55s var(--smooth-spring);
+        }
+
+        .soft-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =================================================================
+         LATAR BELAKANG ILUSTRASI PANTAI ANIME/MANGA PASTEL (SVG ART)
+         ================================================================= -->
+    <div class="anime-beach-bg">
+        <svg class="anime-beach-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Gradasi Langit Pastel Pink - Lavender - Biru Langit -->
+                <linearGradient id="animeSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#f7b2d9"/>
+                    <stop offset="30%" stop-color="#e0c3fc"/>
+                    <stop offset="62%" stop-color="#a6d8ff"/>
+                    <stop offset="100%" stop-color="#ffe5ec"/>
+                </linearGradient>
+
+                <!-- Cahaya Matahari Lembut -->
+                <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff9db" stop-opacity="0.95"/>
+                    <stop offset="45%" stop-color="#ffd6e0" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#ffd6e0" stop-opacity="0"/>
+                </radialGradient>
+
+                <!-- Gradasi Laut Anime Berkilau -->
+                <linearGradient id="animeOcean" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#89c2ff"/>
+                    <stop offset="45%" stop-color="#72efdd"/>
+                    <stop offset="100%" stop-color="#b8f2e6"/>
+                </linearGradient>
+
+                <!-- Gradasi Pasir Pantai Pastel -->
+                <linearGradient id="animeSand" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fff1e6"/>
+                    <stop offset="50%" stop-color="#fde2e4"/>
+                    <stop offset="100%" stop-color="#fad2e1"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Langit -->
+            <rect width="1440" height="560" fill="url(#animeSky)"/>
+
+            <!-- Halo Cahaya Matahari -->
+            <circle class="sun-glow" cx="1120" cy="210" r="240" fill="url(#sunHalo)"/>
+            <circle cx="1120" cy="210" r="56" fill="#fffdf0" opacity="0.9"/>
+
+            <!-- Awan Fluffy Gaya Anime -->
+            <g class="cloud-float" opacity="0.88">
+                <path d="M180,190 Q210,145 260,165 Q295,125 350,150 Q405,135 430,180 Q475,185 465,215 L165,215 Q145,195 180,190 Z" fill="#fff5f9"/>
+                <path d="M175,210 L460,210 Q450,222 185,222 Z" fill="#e2cfea"/>
+            </g>
+
+            <g class="cloud-float-slow" opacity="0.82">
+                <path d="M840,140 Q875,95 925,115 Q965,80 1015,108 Q1060,100 1075,140 Q1110,148 1095,170 L825,170 Q810,150 840,140 Z" fill="#ffffff"/>
+                <path d="M835,164 L1090,164 Q1080,175 845,175 Z" fill="#d8e2dc"/>
+            </g>
+
+            <!-- Pulau / Bukit Kejauhan -->
+            <path d="M0,535 Q220,470 460,525 Q640,490 820,535 L0,535 Z" fill="#b8b8ff" opacity="0.55"/>
+            <path d="M980,535 Q1180,475 1440,515 L1440,535 Z" fill="#c8b6ff" opacity="0.6"/>
+
+            <!-- Laut Biru Toska Pastel -->
+            <rect y="530" width="1440" height="190" fill="url(#animeOcean)"/>
+
+            <!-- Kilauan Air & Ombak Lembut -->
+            <g class="ocean-wave" opacity="0.75">
+                <path d="M0,565 Q180,552 360,565 T720,565 T1080,565 T1440,565" stroke="#ffffff" stroke-width="3" fill="none"/>
+                <path d="M60,605 Q260,592 460,605 T860,605 T1260,605 T1500,605" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+                <ellipse cx="1120" cy="575" rx="95" ry="6" fill="#fff9db" opacity="0.6"/>
+                <ellipse cx="1120" cy="615" rx="65" ry="5" fill="#fff9db" opacity="0.5"/>
+            </g>
+
+            <!-- Dermaga Kayu Kecil di Kanan (Sesuai Referensi Gambar) -->
+            <g opacity="0.85">
+                <rect x="1150" y="495" width="290" height="10" fill="#a98467" rx="3"/>
+                <rect x="1175" y="505" width="8" height="45" fill="#7f5539"/>
+                <rect x="1235" y="505" width="8" height="48" fill="#7f5539"/>
+                <rect x="1295" y="505" width="8" height="52" fill="#7f5539"/>
+                <path d="M1260,495 L1315,455 L1375,495 Z" fill="#b5838d"/>
+                <rect x="1275" y="475" width="80" height="20" fill="#ffccd5"/>
+            </g>
+
+            <!-- Garis Buih Ombak & Pasir Pantai -->
+            <path d="M0,695 Q360,665 720,695 T1440,685 L1440,900 L0,900 Z" fill="#ffffff" opacity="0.85"/>
+            <path d="M0,712 Q360,682 720,712 T1440,702 L1440,900 L0,900 Z" fill="url(#animeSand)"/>
+
+            <!-- Pagar Kayu Pantai Estetik -->
+            <g opacity="0.65">
+                <rect x="120" y="750" width="12" height="65" rx="4" fill="#cdb4db"/>
+                <rect x="230" y="758" width="12" height="65" rx="4" fill="#cdb4db"/>
+                <rect x="340" y="766" width="12" height="65" rx="4" fill="#cdb4db"/>
+                <path d="M90,768 L380,784" stroke="#b8a1c9" stroke-width="7" stroke-linecap="round"/>
+                <path d="M90,792 L380,808" stroke="#b8a1c9" stroke-width="7" stroke-linecap="round"/>
+            </g>
+
+            <!-- Pohon Kelapa di Sudut Kiri -->
+            <g>
+                <path d="M-15,860 Q45,560 115,310 L142,316 Q82,565 32,865 Z" fill="#8d6e63"/>
+                <g fill="#52b788" opacity="0.92">
+                    <path d="M128,312 Q35,250 -40,315 Q35,288 128,312 Z"/>
+                    <path d="M128,312 Q55,195 -10,220 Q60,235 128,312 Z"/>
+                    <path d="M128,312 Q165,190 255,215 Q185,235 128,312 Z"/>
+                    <path d="M128,312 Q225,255 290,325 Q215,292 128,312 Z"/>
+                    <path d="M128,312 Q130,210 185,165 Q155,230 128,312 Z"/>
+                </g>
+            </g>
+
+            <!-- Pohon Kelapa di Sudut Kanan -->
+            <g>
+                <path d="M1455,860 Q1395,550 1325,290 L1298,296 Q1358,555 1408,865 Z" fill="#8d6e63"/>
+                <g fill="#40916c" opacity="0.92">
+                    <path d="M1312,292 Q1220,235 1145,295 Q1220,270 1312,292 Z"/>
+                    <path d="M1312,292 Q1245,180 1175,205 Q1245,220 1312,292 Z"/>
+                    <path d="M1312,292 Q1365,180 1455,205 Q1385,225 1312,292 Z"/>
+                    <path d="M1312,292 Q1405,245 1475,305 Q1400,275 1312,292 Z"/>
+                </g>
+            </g>
+
+            <!-- Semak Bunga Pastel di Bawah -->
+            <g opacity="0.85">
+                <circle cx="40" cy="875" r="55" fill="#ffccd5"/>
+                <circle cx="105" cy="890" r="45" fill="#ffc8dd"/>
+                <circle cx="1395" cy="875" r="58" fill="#ffccd5"/>
+                <circle cx="1325" cy="890" r="45" fill="#cdb4db"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Canvas Partikel Kelopak Sakura & Hati Melayang -->
+    <canvas id="petalCanvas"></canvas>
+
+    <!-- =================================================================
+         KONTEN UTAMA APLIKASI
+         ================================================================= -->
+    <main class="app-container">
+
+        <!-- =============================================================
+             HALAMAN 1: PERTANYAAN AWAL DALAM KOTAK BURAM
+             ============================================================= -->
+        <section id="page-intro" class="page-view active">
+            <div class="glass-card">
+                <div style="margin-bottom: 0.9rem;">
+                    <!-- Ikon Hati Kecil Pastel -->
+                    <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                        <path d="M32 54C32 54 10 39.5 10 23.5C10 16.5 15.5 11 22.2 11C26.3 11 29.9 13.1 32 16.2C34.1 13.1 37.7 11 41.8 11C48.5 11 54 16.5 54 23.5C54 39.5 32 54 32 54Z" fill="#ff8fa3" stroke="#ff4d6d" stroke-width="2.5"/>
+                        <path d="M18 19C19.5 16.5 22 15.5 24.5 15.5" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <h1 class="question-text">Apakah you sudah punya pasangan rin?</h1>
+
+                <div class="choice-row">
+                    <button type="button" class="btn-pastel" onclick="handleAnswer('sudah')">Sudah</button>
+                    <button type="button" class="btn-pastel btn-primary-pink" onclick="handleAnswer('belum')">Belum</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================
+             HALAMAN 2A: JIKA MEMILIH "SUDAH"
+             ============================================================= -->
+        <section id="page-sudah" class="page-view">
+            <div class="glass-card salam-card">
+                <div style="margin-bottom: 0.5rem;">
+                    <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="24" fill="#ffe5ec" stroke="#ffb3c6" stroke-width="2.5"/>
+                        <path d="M23 28C23 28 25 25 27 28M37 28C37 28 39 25 41 28" stroke="#802b58" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M25 38Q32 43 39 38" stroke="#802b58" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <p class="salam-quote">
+                    "Wabillahil Taufiq wal hidayah, Waridho wal inayah, wassalamualaikum warahmatullahi wa barakatuh ~ speed"
+                </p>
+                <button type="button" class="btn-pastel btn-back-small" onclick="goToPage('page-intro')">Kembali</button>
+            </div>
+        </section>
+
+        <!-- =============================================================
+             HALAMAN 2B: JIKA MEMILIH "BELUM" (3 KOTAK SURAT & KUNCI POJOK)
+             ============================================================= -->
+        <section id="page-envelopes" class="page-view">
+            <!-- Tombol Kunci/Gembok di Pojok Kanan Atas -->
+            <button type="button" id="cornerKeyBtn" class="key-corner-btn locked" title="Kunci Surat" onclick="handleCornerKeyClick()">
+                <!-- SVG Ikon Gembok & Kunci -->
+                <svg id="keyIconSvg" width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <rect x="5" y="11" width="14" height="10" rx="3" fill="#ff8fa3" stroke="#802b58" stroke-width="2"/>
+                    <path id="lockShackle" d="M8 11V7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7V11" stroke="#802b58" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="12" cy="15.5" r="1.5" fill="#ffffff"/>
+                    <path d="M12 17V18.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+            </button>
+
+            <h1 class="title-script">Sebuah Surat Kecil ♡</h1>
+            <svg class="title-underline" viewBox="0 0 200 16" fill="none">
+                <path d="M10 10C65 4 135 4 190 10" stroke="#9d4edd" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+            </svg>
+            <p class="subtitle-text">Untuk seseorang yang sangat berarti ♡</p>
+
+            <!-- 3 Kotak Amplop Berjajar -->
+            <div id="envelopesContainer" class="envelopes-grid">
+                <!-- Amplop 1 -->
+                <div class="envelope-item" onclick="handleEnvelopeClick(this)">
+                    <svg viewBox="0 0 180 125" width="100%" height="100%" fill="none">
+                        <rect x="4" y="4" width="172" height="117" rx="14" fill="#ffd6e0" stroke="#c96b98" stroke-width="2.5"/>
+                        <path d="M6 119L68 64M174 119L112 64" stroke="#e598b8" stroke-width="2"/>
+                        <path d="M6 8L90 74L174 8" fill="#ffe5ec" stroke="#c96b98" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M90 88C90 88 73 76 73 64.5C73 59 77.5 55 82.5 55C85.8 55 88.5 56.8 90 59.2C91.5 56.8 94.2 55 97.5 55C102.5 55 107 59 107 64.5C107 76 90 88 90 88Z" fill="#ff758f" stroke="#a43868" stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <!-- Amplop 2 -->
+                <div class="envelope-item" onclick="handleEnvelopeClick(this)">
+                    <svg viewBox="0 0 180 125" width="100%" height="100%" fill="none">
+                        <rect x="4" y="4" width="172" height="117" rx="14" fill="#ffd6e0" stroke="#c96b98" stroke-width="2.5"/>
+                        <path d="M6 119L68 64M174 119L112 64" stroke="#e598b8" stroke-width="2"/>
+                        <path d="M6 8L90 74L174 8" fill="#ffe5ec" stroke="#c96b98" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M90 88C90 88 73 76 73 64.5C73 59 77.5 55 82.5 55C85.8 55 88.5 56.8 90 59.2C91.5 56.8 94.2 55 97.5 55C102.5 55 107 59 107 64.5C107 76 90 88 90 88Z" fill="#ff758f" stroke="#a43868" stroke-width="2"/>
+                    </svg>
+                </div>
+
+                <!-- Amplop 3 -->
+                <div class="envelope-item" onclick="handleEnvelopeClick(this)">
+                    <svg viewBox="0 0 180 125" width="100%" height="100%" fill="none">
+                        <rect x="4" y="4" width="172" height="117" rx="14" fill="#ffd6e0" stroke="#c96b98" stroke-width="2.5"/>
+                        <path d="M6 119L68 64M174 119L112 64" stroke="#e598b8" stroke-width="2"/>
+                        <path d="M6 8L90 74L174 8" fill="#ffe5ec" stroke="#c96b98" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M90 88C90 88 73 76 73 64.5C73 59 77.5 55 82.5 55C85.8 55 88.5 56.8 90 59.2C91.5 56.8 94.2 55 97.5 55C102.5 55 107 59 107 64.5C107 76 90 88 90 88Z" fill="#ff758f" stroke="#a43868" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+
+            <p id="envelopeHint" class="helper-hint">Klik salah satu amplopnya... ♡</p>
+
+            <!-- Kertas Surat Terbuka (Muncul Saat Surat Terakhir Ditekan) -->
+            <div id="openedLetterBox" class="opened-letter-box">
+                <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+                    <path d="M32 54C32 54 10 39.5 10 23.5C10 16.5 15.5 11 22.2 11C26.3 11 29.9 13.1 32 16.2C34.1 13.1 37.7 11 41.8 11C48.5 11 54 16.5 54 23.5C54 39.5 32 54 32 54Z" fill="#ff8fa3" stroke="#c9184a" stroke-width="2.5"/>
+                </svg>
+
+                <p class="letter-lock-title">"Perasaan ini terkunci, Cari kuncinya"</p>
+
+                <div class="password-input-wrap">
+                    <input type="text" id="passwordInput" class="password-input" placeholder="Masukkan password..." autocomplete="off" onkeydown="if(event.key==='Enter') verifyPassword()">
+                </div>
+
+                <div id="passwordError" class="error-feedback"></div>
+
+                <button type="button" class="btn-pastel btn-primary-pink" onclick="verifyPassword()">Konfirmasi</button>
+            </div>
+        </section>
+
+        <!-- =============================================================
+             HALAMAN 3: PANTAI UTAMA (4 TOMBOL + 1 TOMBOL MATAHARI SPESIAL)
+             ============================================================= -->
+        <section id="page-beach" class="page-view">
+            <div class="beach-header">
+                <h1 class="title-script" style="font-size: clamp(1.85rem, 4.5vw, 2.7rem);">
+                    Pilih salah satu untuk mengetahui isi dari surat ini~ ♡
+                </h1>
+            </div>
+
+            <!-- 4 Tombol Berurutan: 1. Kelapa, 2. Matahari, 3. Bintang Laut, 4. Hati -->
+            <div class="icons-row">
+                <!-- 1. Kelapa -->
+                <div id="card-1" class="beach-icon-card" onclick="openStoryModal(1)">
+                    <div class="icon-graphic">
+                        <svg viewBox="0 0 100 100" width="100%" height="100%" fill="none">
+                            <!-- Sedotan -->
+                            <path d="M58 42L68 16L80 19" stroke="#72efdd" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Kelapa Muda -->
+                            <circle cx="50" cy="58" r="28" fill="#8d5b4c" stroke="#5c3a2e" stroke-width="3"/>
+                            <ellipse cx="50" cy="44" rx="22" ry="10" fill="#fff8f0" stroke="#5c3a2e" stroke-width="2.5"/>
+                            <ellipse cx="50" cy="44" rx="14" ry="5.5" fill="#caf0f8"/>
+                            <!-- Bunga Kembang Sepatu Kecil -->
+                            <circle cx="32" cy="64" r="7" fill="#ff758f"/>
+                            <circle cx="32" cy="64" r="2.5" fill="#ffd166"/>
+                        </svg>
+                    </div>
+                    <div class="icon-label-pill">
+                        <span class="num-badge">1</span>
+                        <span>Kelapa</span>
+                    </div>
+                </div>
+
+                <!-- 2. Matahari -->
+                <div id="card-2" class="beach-icon-card" onclick="openStoryModal(2)">
+                    <div class="icon-graphic">
+                                                    <line x1="29" y1="71" x2="22" y2="78"/>
+                            </g>
+                            <circle cx="50" cy="50" r="23" fill="#ffd166" stroke="#f77f00" stroke-width="3"/>
+                            <circle cx="43" cy="47" r="2.2" fill="#7a2852"/>
+                            <circle cx="57" cy="47" r="2.2" fill="#7a2852"/>
+                            <path d="M45 54Q50 58 55 54" stroke="#7a2852" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="icon-label-pill">
+                        <span class="num-badge">2</span>
+                        <span>Matahari</span>
+                    </div>
+                </div>
+
+                <!-- 3. Bintang Laut -->
+                <div id="card-3" class="beach-icon-card" onclick="openStoryModal(3)">
+                    <div class="icon-graphic">
+                        <svg viewBox="0 0 100 100" width="100%" height="100%" fill="none">
+                            <path d="M50 14L60 38L86 40L66 57L72 83L50 69L28 83L34 57L14 40L40 38L50 14Z" fill="#ff9ebb" stroke="#c9184a" stroke-width="3" stroke-linejoin="round"/>
+                            <circle cx="50" cy="49" r="3" fill="#fff0f3"/>
+                            <circle cx="50" cy="36" r="2" fill="#fff0f3"/>
+                            <circle cx="62" cy="46" r="2" fill="#fff0f3"/>
+                            <circle cx="38" cy="46" r="2" fill="#fff0f3"/>
+                            <circle cx="57" cy="60" r="2" fill="#fff0f3"/>
+                            <circle cx="43" cy="60" r="2" fill="#fff0f3"/>
+                        </svg>
+                    </div>
+                    <div class="icon-label-pill">
+                        <span class="num-badge">3</span>
+                        <span>Bintang Laut</span>
+                    </div>
+                </div>
+
+                <!-- 4. Hati -->
+                <div id="card-4" class="beach-icon-card" onclick="openStoryModal(4)">
+                    <div class="icon-graphic">
+                        <svg viewBox="0 0 100 100" width="100%" height="100%" fill="none">
+                            <path d="M50 82C50 82 18 61 18 38C18 27.5 26 20 35.5 20C41.5 20 46.8 23.2 50 27.8C53.2 23.2 58.5 20 64.5 20C74 20 82 27.5 82 38C82 61 50 82 50 82Z" fill="#ff758f" stroke="#a4133c" stroke-width="3"/>
+                            <path d="M29 33C31 29.5 34.5 28 38 28" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="icon-label-pill">
+                        <span class="num-badge">4</span>
+                        <span>Hati</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Matahari Tambahan (Muncul Setelah Tombol Hati / No 4 Dibuka) -->
+            <div id="specialSunWrapper" class="special-sun-container">
+                <button type="button" class="special-sun-btn" onclick="openStoryModal(5)">
+                    <svg width="36" height="36" viewBox="0 0 100 100" fill="none">
+                        <g stroke="#f77f00" stroke-width="5.5" stroke-linecap="round">
+                            <line x1="50" y1="8" x2="50" y2="20"/>
+                            <line x1="50" y1="80" x2="50" y2="92"/>
+                            <line x1="8" y1="50" x2="20" y2="50"/>
+                            <line x1="80" y1="50" x2="92" y2="50"/>
+                            <line x1="20" y1="20" x2="29" y2="29"/>
+                            <line x1="71" y1="71" x2="80" y2="80"/>
+                            <line x1="80" y1="20" x2="71" y2="29"/>
+                            <line x1="29" y1="71" x2="20" y2="80"/>
+                        </g>
+                        <circle cx="50" cy="50" r="24" fill="#ffd166" stroke="#f77f00" stroke-width="3.5"/>
+                    </svg>
+                    <span class="special-sun-text">Matahari Terakhir ✨</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================================================================
+         POP-UP MODAL CERITA & KUNCI PASSWORD (ANIMASI LEMBUT)
+         ================================================================= -->
+    <div id="storyModalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeStoryModal()">
+        <div class="modal-card">
+            <button type="button" class="modal-close-btn" onclick="closeStoryModal()">✕</button>
+
+            <div id="modalIconContainer" class="modal-top-icon"></div>
+            <div id="modalTitleBadge" class="modal-badge-title">Judul</div>
+            <p id="modalBodyText" class="modal-message-body"></p>
+            <div id="modalExtraAction" style="margin-top: 1.2rem;"></div>
+
+            <div class="modal-footer-heart">♡ ♡ ♡</div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="softToast" class="soft-toast"></div>
+
+    <!-- =================================================================
+         JAVASCRIPT LOGIKA INTERAKTIF & PARTIKEL KELOPAK LEMBUT
+         ================================================================= -->
+    <script>
+        /* -------------------------------------------------------------
+           1. STATE APLIKASI & DATA CERITA
+           ------------------------------------------------------------- */
+        let eliminatedEnvelopes = 0;
+        let isFinalEnvelopeReady = false;
+        let isCornerKeyUnlocked = false;
+        let isHeartOpened = false;
+
+        const SECRET_PASSWORD = "Speed have crush on you";
+
+        // Konten Pop-up sesuai urutan nomor 1 - 4 dan tombol Matahari spesial (5)
+        const storyData = {
+            1: {
+                badge: "1. Kelapa",
+                text: "Awalnya, pertama kali aku lihat kamu, setelah aku sertifikasi kompetensi disekolah, 1 minggu setelah kamu pindah di PSP",
+                iconSvg: document.querySelector('#card-1 .icon-graphic').innerHTML
+            },
+            2: {
+                badge: "2. Matahari",
+                text: "Lalu aku mulai tertarik padamu, langkahmu tenang saat berjalan, tinggi semampai, gadis idaman",
+                iconSvg: document.querySelector('#card-2 .icon-graphic').innerHTML
+            },
+            3: {
+                badge: "3. Bintang Laut",
+                text: "lalu, aku mendapat ig mu, dan melihat sorotan mu baik pada anak panti, disitu aku tambah sukakkkk, ditambah lagi aku dulu juga anak panti",
+                iconSvg: document.querySelector('#card-3 .icon-graphic').innerHTML
+            },
+            4: {
+                badge: "4. Hati",
+                text: "Berharap apa? aku nembak kamu disini? sorry, speed tidak se-simple itu, tunggu tanggal mainnya",
+                iconSvg: document.querySelector('#card-4 .icon-graphic').innerHTML
+            },
+            5: {
+                badge: "Matahari ✨",
+                text: "aku mencintaimu tanpa sebab, kenapa? karena tidak akan pernah hilang karena tidak ada hal yang membuatnya hilang",
+                iconSvg: document.querySelector('#card-2 .icon-graphic').innerHTML
+            }
+        };
+
+        /* -------------------------------------------------------------
+           2. NAVIGASI HALAMAN HALUS
+           ------------------------------------------------------------- */
+        function goToPage(pageId) {
+            document.querySelectorAll('.page-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            const target = document.getElementById(pageId);
+            if (target) {
+                setTimeout(() => {
+                    target.classList.add('active');
+                }, 60);
+            }
+        }
+
+        function handleAnswer(answer) {
+            if (answer === 'sudah') {
+                goToPage('page-sudah');
+            } else {
+                goToPage('page-envelopes');
+            }
+        }
+
+        /* -------------------------------------------------------------
+           3. LOGIKA 3 AMPLOP SURAT & TOMBOL KUNCI POJOK KANAN ATAS
+           ------------------------------------------------------------- */
+        function handleEnvelopeClick(el) {
+            const hint = document.getElementById('envelopeHint');
+
+            // Jika 2 amplop pertama diklik -> menghilang dengan lembut
+            if (eliminatedEnvelopes < 2) {
+                if (el.classList.contains('vanish')) return;
+                el.classList.add('vanish');
+                eliminatedEnvelopes++;
+
+                if (eliminatedEnvelopes === 1) {
+                    hint.textContent = "Bukan amplop yang ini, coba pilih lagi~ ♡";
+                } else if (eliminatedEnvelopes === 2) {
+                    hint.textContent = "Nah, tinggal satu surat terakhir! Tekan untuk membukanya~ ♡";
+                    // Tandai amplop terakhir yang tersisa
+                    document.querySelectorAll('.envelope-item:not(.vanish)').forEach(rem => {
+                        rem.classList.add('final-ready');
+                    });
+                    isFinalEnvelopeReady = true;
+                }
+                return;
+            }
+
+            // Saat kotak terakhir ditekan -> amplop menghilang & muncul surat terbuka berisi input password
+            if (isFinalEnvelopeReady) {
+                el.classList.add('vanish');
+                document.getElementById('envelopesContainer').style.display = 'none';
+                hint.style.display = 'none';
+
+                // Aktifkan tombol kunci di pojok kanan atas
+                unlockCornerKey();
+
+                // Munculkan kertas surat terbuka
+                const letterBox = document.getElementById('openedLetterBox');
+                letterBox.classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('passwordInput').focus();
+                }, 400);
+            }
+        }
+
+        function unlockCornerKey() {
+            isCornerKeyUnlocked = true;
+            const keyBtn = document.getElementById('cornerKeyBtn');
+            keyBtn.classList.remove('locked');
+            keyBtn.classList.add('unlocked');
+
+            // Ubah visual gembok menjadi terbuka sedikit
+            const shackle = document.getElementById('lockShackle');
+            if (shackle) {
+                shackle.setAttribute('d', 'M8 9V6.5C8 4.29 9.79 2.5 12 2.5C14.21 2.5 16 4.29 16 6.5V7.5');
+            }
+        }
+
+        function handleCornerKeyClick() {
+            const keyBtn = document.getElementById('cornerKeyBtn');
+
+            // Hanya bisa dibuka saat pengguna sudah membuka surat terakhir yang meminta password
+            if (!isCornerKeyUnlocked) {
+                keyBtn.classList.remove('shake-anim');
+                void keyBtn.offsetWidth; // trigger reflow
+                keyBtn.classList.add('shake-anim');
+                showToast("Kunci masih terkunci! Buka dulu suratnya ya~ ♡");
+                return;
+            }
+
+            // Tampilkan Pop-up berisi password-nya
+            const modalBackdrop = document.getElementById('storyModalBackdrop');
+            document.getElementById('modalIconContainer').innerHTML = `
+                <svg viewBox="0 0 80 80" width="100%" height="100%" fill="none">
+                    <circle cx="40" cy="40" r="34" fill="#ffe5ec" stroke="#ffb3c6" stroke-width="3"/>
+                    <circle cx="31" cy="40" r="10" stroke="#c9184a" stroke-width="3.5" fill="#fff0f3"/>
+                    <path d="M41 40H62M54 40V48M60 40V46" stroke="#c9184a" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            `;
+            document.getElementById('modalTitleBadge').textContent = "Kunci Rahasia Ditemukan 🔑";
+            document.getElementById('modalBodyText').innerHTML = `
+                Password untuk membuka surat ini adalah:<br>
+                <span style="display:inline-block; margin-top:0.6rem; padding:0.45rem 1.1rem; background:#ffffff; border:2px dashed #ff758f; border-radius:14px; color:#c9184a; font-weight:700; font-size:1.15rem;">
+                    ${SECRET_PASSWORD}
+                </span>
+            `;
+            document.getElementById('modalExtraAction').innerHTML = `
+                <button type="button" class="btn-pastel btn-primary-pink" style="padding:0.6rem 1.4rem; font-size:0.95rem;" onclick="copyPasswordToClipboard()">
+                    Salin & Isi Otomatis ♡
+                </button>
+            `;
+
+            modalBackdrop.classList.add('open');
+        }
+
+        function copyPasswordToClipboard() {
+            // Salin ke clipboard dengan fallback aman untuk iFrame/GitHub Pages
+            const tempInput = document.createElement('input');
+            tempInput.value = SECRET_PASSWORD;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {}
+            document.body.removeChild(tempInput);
+
+            // Isi otomatis ke kolom input agar user makin nyaman
+            const pwdInput = document.getElementById('passwordInput');
+            if (pwdInput) {
+                pwdInput.value = SECRET_PASSWORD;
+            }
+            document.getElementById('passwordError').textContent = "";
+            closeStoryModal();
+            showToast("Password berhasil disalin & diisi! Tinggal klik Konfirmasi ♡");
+        }
+
+        function verifyPassword() {
+            const inputEl = document.getElementById('passwordInput');
+            const errorEl = document.getElementById('passwordError');
+            const userVal = inputEl.value.trim();
+
+            if (userVal.toLowerCase() === SECRET_PASSWORD.toLowerCase()) {
+                errorEl.textContent = "";
+                showToast("Password benar! Membuka halaman selanjutnya... ♡");
+                setTimeout(() => {
+                    goToPage('page-beach');
+                }, 450);
+            } else {
+                errorEl.textContent = "Password belum tepat~ Coba cek ikon kunci di pojok kanan atas ♡";
+                inputEl.classList.remove('shake-anim');
+                void inputEl.offsetWidth;
+                inputEl.classList.add('shake-anim');
+            }
+        }
+
+        /* -------------------------------------------------------------
+           4. LOGIKA POP-UP CERITA DI HALAMAN PANTAI & TOMBOL MATAHARI SPESIAL
+           ------------------------------------------------------------- */
+        function openStoryModal(itemId) {
+            const data = storyData[itemId];
+            if (!data) return;
+
+            // Tandai kartu sudah dibuka
+            const cardEl = document.getElementById(`card-${itemId}`);
+            if (cardEl) {
+                cardEl.classList.add('opened-done');
+            }
+
+            // Jika tombol Hati (nomor 4) dibuka, munculkan 1 tombol berbentuk Matahari
+            if (itemId === 4 && !isHeartOpened) {
+                isHeartOpened = true;
+                const specialSun = document.getElementById('specialSunWrapper');
+                specialSun.classList.add('revealed');
+            }
+
+            document.getElementById('modalIconContainer').innerHTML = data.iconSvg;
+            document.getElementById('modalTitleBadge').textContent = data.badge;
+            document.getElementById('modalBodyText').textContent = data.text;
+            document.getElementById('modalExtraAction').innerHTML = "";
+
+            const modalBackdrop = document.getElementById('storyModalBackdrop');
+            modalBackdrop.classList.add('open');
+        }
+
+        function closeStoryModal() {
+            const modalBackdrop = document.getElementById('storyModalBackdrop');
+            modalBackdrop.classList.remove('open');
+        }
+
+        /* -------------------------------------------------------------
+           5. TOAST NOTIFIKASI LEMBUT
+           ------------------------------------------------------------- */
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('softToast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        /* -------------------------------------------------------------
+           6. ANIMASI KELOPAK SAKURA & HATI MELAYANG LEMBUT (CANVAS)
+           ------------------------------------------------------------- */
+        (function initFloatingPetals() {
+            const canvas = document.getElementById('petalCanvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const particles = [];
+            const particleCount = Math.min(28, Math.floor(width / 45));
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: 6 + Math.random() * 8,
+                    speedY: 0.45 + Math.random() * 0.75,
+                    speedX: -0.35 + Math.random() * 0.7,
+                    sway: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.01 + Math.random() * 0.015,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: -0.015 + Math.random() * 0.03,
+                    isHeart: Math.random() > 0.65,
+                    opacity: 0.45 + Math.random() * 0.4
+                });
+            }
+
+            function drawHeart(x, y, size) {
+                ctx.beginPath();
+                const topCurveHeight = size * 0.3;
+                ctx.moveTo(x, y + topCurveHeight);
+                ctx.bezierCurveTo(x, y, x - size / 2, y, x - size / 2, y + topCurveHeight);
+                ctx.bezierCurveTo(x - size / 2, y + (size + topCurveHeight) / 2, x, y + (size + topCurveHeight) / 1.3, x, y + size);
+                ctx.bezierCurveTo(x, y + (size + topCurveHeight) / 1.3, x + size / 2, y + (size + topCurveHeight) / 2, x + size / 2, y + topCurveHeight);
+                ctx.bezierCurveTo(x + size / 2, y, x, y, x, y + topCurveHeight);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function drawPetal(x, y, size) {
+                ctx.beginPath();
+                ctx.ellipse(x, y, size * 0.65, size * 0.38, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (const p of particles) {
+                    p.sway += p.swaySpeed;
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.sway) * 0.45;
+                    p.rotation += p.rotSpeed;
+
+                    if (p.y > height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * width;
+                    }
+                    if (p.x > width + 20) p.x = -20;
+                    if (p.x < -20) p.x = width + 20;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillStyle = p.isHeart 
+                        ? `rgba(255, 143, 163, ${p.opacity})` 
+                        : `rgba(255, 214, 224, ${p.opacity + 0.1})`;
+
+                    if (p.isHeart) {
+                        drawHeart(0, -p.size / 2, p.size);
+                    } else {
+                        drawPetal(0, 0, p.size);
+                    }
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+ 
